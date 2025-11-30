@@ -5,6 +5,9 @@
   --glow-color: rgba(16, 185, 129, 0.6);
   --energy-color: #00f2ea;
   --energy-glow: rgba(0, 242, 234, 0.5);
+  /* New Highlight Colors */
+  --sector-highlight: rgba(16, 185, 129, 0.15);
+  --sector-active: rgba(16, 185, 129, 0.6);
 }
 
 body {
@@ -34,7 +37,6 @@ h3,
 }
 
 .pov-viewport::after {
-  /* Vignette overlay */
   content: "";
   position: absolute;
   inset: 0;
@@ -52,7 +54,6 @@ h3,
   filter: blur(2px) grayscale(30%);
 }
 
-/* Sharpen on interaction */
 .orbit-section:active ~ .pov-viewport .pov-image,
 .orbit-section:hover ~ .pov-viewport .pov-image {
   filter: blur(0px) grayscale(0%);
@@ -88,6 +89,55 @@ h3,
   will-change: transform;
 }
 
+/* --- SECTOR SVG LAYER --- */
+.sectors-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sector-path {
+  fill: transparent;
+  stroke: rgba(255, 255, 255, 0.03);
+  stroke-width: 1px;
+  transition: fill 0.3s ease, filter 0.3s ease;
+}
+
+/* Animation States for Sequential Lighting */
+.sector-group.active .sector-outer {
+  animation: flashSequence 0.8s ease-out forwards;
+  animation-delay: 0ms;
+}
+.sector-group.active .sector-mid {
+  animation: flashSequence 0.8s ease-out forwards;
+  animation-delay: 150ms;
+}
+.sector-group.active .sector-inner {
+  animation: flashSequence 0.8s ease-out forwards;
+  animation-delay: 300ms;
+}
+
+@keyframes flashSequence {
+  0% {
+    fill: var(--sector-active);
+    filter: drop-shadow(0 0 15px var(--accent-green));
+    stroke: var(--energy-color);
+  }
+  30% {
+    fill: var(--sector-active);
+    filter: drop-shadow(0 0 20px var(--accent-green));
+  }
+  100% {
+    fill: transparent;
+    filter: drop-shadow(0 0 0 transparent);
+    stroke: rgba(255, 255, 255, 0.03);
+  }
+}
+
 /* Wheel Elements */
 .orbit-ring {
   position: absolute;
@@ -96,6 +146,7 @@ h3,
   left: 50%;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  z-index: 0;
 }
 
 .ring-1 {
@@ -139,6 +190,7 @@ h3,
   top: 50%;
   left: 50%;
   transform-origin: 0 0;
+  z-index: 10;
 }
 
 .tech-bubble {
@@ -189,7 +241,7 @@ h3,
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  z-index: 10;
+  z-index: 20;
   pointer-events: auto;
 }
 
